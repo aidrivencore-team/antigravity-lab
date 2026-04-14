@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 @dataclass
 class Config:
     """Configuration for Telegraph publishing."""
-    author: Optional[str]
+    author: str
     author_url: str
     docs_root: str
     registry_file: str
@@ -35,6 +35,9 @@ def load_config(env_path: Optional[str] = None) -> Config:
         load_dotenv()
 
     author = os.getenv('TELEGRAPH_AUTHOR')
+    if not author:
+        raise ValueError("TELEGRAPH_AUTHOR environment variable is required")
+
     author_url = os.getenv('TELEGRAPH_AUTHOR_URL', 'https://telegra.ph')
     docs_root = os.getenv('DOCS_ROOT', 'docs')
     registry_file = os.getenv('REGISTRY_FILE', 'docs/telegraph-registry.yaml')
