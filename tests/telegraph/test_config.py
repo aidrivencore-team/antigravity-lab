@@ -4,12 +4,12 @@ from pathlib import Path
 import pytest
 from scripts.telegraph.config import Config, load_config
 
-def test_load_config_from_env():
+def test_load_config_from_env(monkeypatch):
     """Test loading configuration from environment variables."""
-    os.environ['TELEGRAPH_AUTHOR'] = 'TestAuthor'
-    os.environ['TELEGRAPH_AUTHOR_URL'] = 'https://test.com'
-    os.environ['DOCS_ROOT'] = 'docs'
-    os.environ['REGISTRY_FILE'] = 'docs/registry.yaml'
+    monkeypatch.setenv('TELEGRAPH_AUTHOR', 'TestAuthor')
+    monkeypatch.setenv('TELEGRAPH_AUTHOR_URL', 'https://test.com')
+    monkeypatch.setenv('DOCS_ROOT', 'docs')
+    monkeypatch.setenv('REGISTRY_FILE', 'docs/registry.yaml')
 
     config = load_config()
 
@@ -18,11 +18,11 @@ def test_load_config_from_env():
     assert config.docs_root == 'docs'
     assert config.registry_file == 'docs/registry.yaml'
 
-def test_config_defaults_missing_author():
+def test_config_defaults_missing_author(monkeypatch):
     """Test that ValueError is raised when TELEGRAPH_AUTHOR is missing."""
     # Clear env vars including TELEGRAPH_AUTHOR
     for key in ['TELEGRAPH_AUTHOR', 'TELEGRAPH_AUTHOR_URL', 'DOCS_ROOT', 'REGISTRY_FILE']:
-        os.environ.pop(key, None)
+        monkeypatch.delenv(key, raising=False)
 
     with pytest.raises(ValueError) as exc_info:
         load_config()
@@ -30,12 +30,12 @@ def test_config_defaults_missing_author():
     assert "TELEGRAPH_AUTHOR" in str(exc_info.value)
 
 
-def test_config_defaults_with_author():
+def test_config_defaults_with_author(monkeypatch):
     """Test default values when only TELEGRAPH_AUTHOR is set."""
-    os.environ['TELEGRAPH_AUTHOR'] = 'TestAuthor'
+    monkeypatch.setenv('TELEGRAPH_AUTHOR', 'TestAuthor')
     # Clear other env vars
     for key in ['TELEGRAPH_AUTHOR_URL', 'DOCS_ROOT', 'REGISTRY_FILE']:
-        os.environ.pop(key, None)
+        monkeypatch.delenv(key, raising=False)
 
     config = load_config()
 
@@ -44,11 +44,11 @@ def test_config_defaults_with_author():
     assert config.docs_root == 'docs'
     assert config.registry_file == 'docs/telegraph-registry.yaml'
 
-def test_config_from_dotenv(tmp_path):
+def test_config_from_dotenv(tmp_path, monkeypatch):
     """Test loading from .env file."""
     # Clear env vars to avoid interference
     for key in ['TELEGRAPH_AUTHOR', 'TELEGRAPH_AUTHOR_URL', 'DOCS_ROOT', 'REGISTRY_FILE']:
-        os.environ.pop(key, None)
+        monkeypatch.delenv(key, raising=False)
 
     env_file = tmp_path / ".env"
     env_file.write_text("TELEGRAPH_AUTHOR=FromFile\nDOCS_ROOT=custom_docs\n")
