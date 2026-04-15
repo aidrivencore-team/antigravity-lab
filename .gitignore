@@ -8,3 +8,10 @@ dist/
 build/
 .coverage
 htmlcov/
+.DS_Store
+.claude/
+.superpowers/
+docs/registry.yaml
+docs/.DS_Store
+docs/superpowers/.DS_Store
+docs/superpowers/specs/.DS_Store
